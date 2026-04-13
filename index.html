@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mr. Rocha’s English Class - Interactive Worksheet</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Open Sans', sans-serif; background-color: #f4f7f6; color: #2d3748; }
+        .hobbit-border { border: 4px solid #4a5568; border-radius: 12px; }
+        .complex-word { 
+            color: #2b6cb0; 
+            text-decoration: underline dotted; 
+            cursor: help; 
+            font-weight: bold; 
+            position: relative;
+        }
+        .tooltip {
+            visibility: hidden;
+            width: 240px;
+            background-color: #2d3748;
+            color: #fff;
+            text-align: left;
+            border-radius: 6px;
+            padding: 10px;
+            position: absolute;
+            z-index: 100;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -120px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.875rem;
+            line-height: 1.2;
+        }
+        .complex-word:hover .tooltip { visibility: visible; opacity: 1; }
+        .step-content { display: none; }
+        .step-content.active { display: block; }
+        .progress-bar-fill { transition: width 0.5s ease-in-out; }
+        .feedback-correct { color: #38a169; font-weight: bold; }
+        .feedback-wrong { color: #e53e3e; font-weight: bold; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto bg-white shadow-2xl rounded-xl overflow-hidden hobbit-border">
+        <!-- Header -->
+        <header class="bg-slate-800 text-white p-6 text-center">
+            <h1 class="text-3xl font-bold italic">Mr. Rocha’s English Class</h1>
+            <p class="mt-2 text-slate-300">"The Game is Afoot, and the Journey is Long!"</p>
+        </header>
+
+        <!-- User Info -->
+        <div class="p-6 border-b border-gray-200 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block font-bold mb-1">Adventurer's Name:</label>
+                <input type="text" id="userName" placeholder="Enter your full name" class="w-full border rounded p-2 focus:ring-2 focus:ring-blue-400">
+            </div>
+            <div>
+                <label class="block font-bold mb-1">Date of Expedition:</label>
+                <input type="date" id="userDate" class="w-full border rounded p-2 focus:ring-2 focus:ring-blue-400">
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="px-6 py-4 bg-gray-50">
+            <div class="flex justify-between mb-1">
+                <span class="text-sm font-medium text-blue-700">Journey Progress</span>
+                <span id="progressPercent" class="text-sm font-medium text-blue-700">0%</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2.5">
+                <div id="progressBar" class="bg-blue-600 h-2.5 rounded-full progress-bar-fill" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Section: Intro -->
+        <div id="step-intro" class="step-content active p-6">
+            <h2 class="text-2xl font-bold mb-4 text-slate-700">Prelude: Riddles in the Dark</h2>
+            <div class="prose max-w-none text-lg space-y-4">
+                <p>
+                    1. The <span class="complex-word" onmouseover="speak('Ethics')">Ethics<span class="tooltip"><strong>Ethics:</strong> Moral principles that govern behavior.<br><em>Ex: The ethics of the case were murky.</em></span></span> of the "Great Detective": 
+                    In many detective stories, the <span class="complex-word" onmouseover="speak('Protagonist')">protagonist<span class="tooltip"><strong>Protagonist:</strong> The leading character or hero.<br><em>Ex: Bilbo is the protagonist of The Hobbit.</em></span></span> (like Sherlock Holmes) often operates outside the traditional law or withholds information from the police to serve their own sense of justice. To what extent is a detective justified in breaking the law?
+                </p>
+                <p>
+                    2. The Architecture of the <span class="complex-word" onmouseover="speak('Red Herring')">"Red Herring"<span class="tooltip"><strong>Red Herring:</strong> A clue intended to be misleading or distracting.<br><em>Ex: The blood on the door was just a red herring.</em></span></span>: 
+                    Mystery writers use distractions to lead the reader away from the truth. If a story has too many distractions, does it become a "fair play" mystery or a <span class="complex-word" onmouseover="speak('Manipulation')">manipulation<span class="tooltip"><strong>Manipulation:</strong> Controlling someone or something cleverly or unfairly.<br><em>Ex: The author's manipulation of clues kept us guessing.</em></span></span> by the author?
+                </p>
+                <p>
+                    3. The Role of the Sidekick (The <span class="complex-word" onmouseover="speak('Archetype')">"Watson" Archetype<span class="tooltip"><strong>Archetype:</strong> A very typical example of a certain person or thing.<br><em>Ex: Sam Gamgee is the archetype of the loyal friend.</em></span></span>): 
+                    How does the presence of a less-perceptive <span class="complex-word" onmouseover="speak('Companion')">companion<span class="tooltip"><strong>Companion:</strong> A person with whom one spends a lot of time.<br><em>Ex: Frodo needed a companion for the journey.</em></span></span> change the reader’s relationship with the genius protagonist?
+                </p>
+                <p>
+                    4. <span class="complex-word" onmouseover="speak('Justice')">Justice<span class="tooltip"><strong>Justice:</strong> Just behavior or treatment.<br><em>Ex: They sought justice for the stolen gold.</em></span></span> vs. The Law: 
+                    Discuss the difference between solving a puzzle and achieving true justice. If a character commits a crime for a <span class="complex-word" onmouseover="speak('Noble')">"noble"<span class="tooltip"><strong>Noble:</strong> Having or showing fine personal qualities or high moral principles.<br><em>Ex: He made a noble sacrifice for the Shire.</em></span></span> reason, should the detective turn them in? How do books <span class="complex-word" onmouseover="speak('Challenge')">challenge<span class="tooltip"><strong>Challenge:</strong> A call to prove or justify something.<br><em>Ex: This mystery will challenge your deduction skills.</em></span></span> our <span class="complex-word" onmouseover="speak('Definitions')">definitions<span class="tooltip"><strong>Definitions:</strong> The exact meaning of a word or concept.<br><em>Ex: Our definitions of 'right' vary by culture.</em></span></span> of what is <span class="complex-word" onmouseover="speak('Legal')">"legal"<span class="tooltip"><strong>Legal:</strong> Permitted by law.<br><em>Ex: The action was moral but not strictly legal.</em></span></span>?
+                </p>
+            </div>
+            <button onclick="nextStep(1)" class="mt-8 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg transition">Begin Activity 1: The Dragon's Clue</button>
+        </div>
+
+        <!-- Activity 1 -->
+        <div id="step-1" class="step-content p-6">
+            <h2 class="text-2xl font-bold mb-2">Activity 1: The Red-Headed League (Reading & Quiz)</h2>
+            <div class="mb-4 aspect-video bg-black flex items-center justify-center text-white rounded overflow-hidden">
+                <video controls class="w-full h-full">
+                    <source src="sherlock_video.mp4" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+            </div>
+            
+            <button onclick="toggleText('text1')" class="mb-4 text-blue-600 underline font-bold">Show/Hide Case Files (Reading Text)</button>
+            <div id="text1" class="hidden bg-yellow-50 p-4 rounded border mb-6 text-sm leading-relaxed max-h-60 overflow-y-auto">
+                I called upon my friend, Mr. Sherlock Holmes, one day in the autumn of last year, and found him in deep conversation with a very stout, florid-faced, elderly gentleman with fiery red hair. When I saw merely an unhappy tradesman, Sherlock observed a Freemason who'd done manual labour, visited China, and written quite a bit recently, and this last influence was at the heart of the matter. This gentleman, Mr. Jabez Wilson, was a pawnbroker. Two months ago, he answered a peculiar newspaper advertisement. The mysterious league of red-headed men had announced an opening that came with a significant cash incentive, and every red-headed man above the age of 21 in London was encouraged to apply. Wilson was hesitant to go. It seemed too strange to be true, but his assistant of recent employ who found the ad in the 1st place convinced him to. Outside the league's office, they found hundreds of men, all awaiting their shots at the position. Seeing Wilson's particularly magnificent hair, the hosts parted the Red Sea and ushered him through to a room with a little man. This interviewer, one Duncan Ross, subjected Wilson to a single, painful test, then inducted him into the league. All he had to do to receive his stipend was spend 4 hours here every day transcribing the encyclopedia. He'd be paid handsomely, much more than his day job, Wilson, of course, accepted, and showed up to that address every day without fail for two months, including today. when he was shocked to discover a sign saying that the League had been disbanded. Ross, meanwhile, had disappeared without a trace, so Wilson turned to the one man who might make red heads or red tails of these events. Sherlock accepted the remarkable case and whisked me to Wilson's place of business, where his assistant, a young man named Vincent Spalding, answered the door. Sherlock asked him nothing more than walking directions to the Strand, and concluded the interview. The great detective proceeded to examine the area, then led me on a stroll around the block. Satisfied, he instructed me, to my great surprise, to meet him at Baker Street at 10 P.m. to thwart a considerable crime. I ask you this, what was the crime and who was going to commit it? That night, at the doorstep of 221B Baker Street, I discovered a carriage waiting. Inside, Sherlock and two other men, a bank director and a police officer. Sherlock explained, we'd gathered to prevent a robbery. Not just any robbery, the banker added, the theft of a massive quantity of French gold on temporary storage in his bank's subterranean vault. The carriage let us out, and there, in the cold recesses of the bank's basement, we found absolutely nothing of criminal consequence. Sherlock told us to hide ourselves in the darkness, ready for a fight, and at long last, we heard a scratching, then a sliding sound. We leapt into action, and after a scuffle, detained 2 men, Wilson's assistant, Spalding, and the man Wilson knew as Duncan Ross. Sherlock explained. The target all along had been the French gold. Spalding knew it would be here, so he got himself employed by Wilson on account of the proximity of the pawn shop to the bank. But in order to dig a tunnel undetected, he'd need Wilson out of the way for long stretches. And that was when he dreamed up the red-headed league, for which he recruited his accomplice. Every day, while Wilson toiled away for a pittance compared to the value they'd steal, Spalding and Ross dug their tunnel, finally reaching the bank vault today. Sherlock wasn't sure exactly what Spalding was up to until he saw the worn and dusty knees of his trousers and recognized him as notorious thief John Clay. He tested the pavement by the pawn shop and finding it hollow, rounded the block, where he discovered the true target. Paul Wilson, I concluded, out of the best job of his life and four pounds per week. To which Sherlock retorted, have no pity, Watson. The man is richer by far in his newfound knowledge of aardvarks, abacids, acupuncture, and assorted other subjects that begin with the letter A. What if Sherlock Holmes' most villainous nemesis was actually an innocent man? Visit audible.com slash ted-ed to start unraveling the mystery in Moriarty, The Silent Order, an Audible original podcast. And remember, listen closely and assume nothing. The game is afoot.
+            </div>
+
+            <div id="q-container-1" class="space-y-6">
+                <div class="quiz-item" data-answer="B"><p class="font-semibold">1. Who was the stout, florid-faced gentleman visiting Holmes?</p><div class="ml-4 mt-2 space-y-2"><label class="block"><input type="radio" name="q1" value="A"> Vincent Spalding</label><label class="block"><input type="radio" name="q1" value="B"> Jabez Wilson</label><label class="block"><input type="radio" name="q1" value="C"> Duncan Ross</label></div></div>
+                <div class="quiz-item" data-answer="A"><p class="font-semibold">2. What was the primary task Jabez Wilson had to perform for the League?</p><div class="ml-4 mt-2 space-y-2"><label class="block"><input type="radio" name="q2" value="A"> Transcribe the Encyclopedia</label><label class="block"><input type="radio" name="q2" value="B"> Guard a bank vault</label><label class="block"><input type="radio" name="q2" value="C"> Polish red hair</label></div></div>
+                <div class="quiz-item" data-answer="C"><p class="font-semibold">3. Why did Spalding create the Red-Headed League?</p><div class="ml-4 mt-2 space-y-2"><label class="block"><input type="radio" name="q3" value="A"> To help red-headed men</label><label class="block"><input type="radio" name="q3" value="B"> To write a book</label><label class="block"><input type="radio" name="q3" value="C"> To get Wilson out of the house to dig a tunnel</label></div></div>
+                <div class="quiz-item" data-answer="B"><p class="font-semibold">4. How much was Wilson paid per week for his work at the League?</p><div class="ml-4 mt-2 space-y-2"><label class="block"><input type="radio" name="q4" value="A"> Two pounds</label><label class="block"><input type="radio" name="q4" value="B"> Four pounds</label><label class="block"><input type="radio" name="q4" value="C"> Ten pounds</label></div></div>
+                <div class="quiz-item" data-answer="A"><p class="font-semibold">5. What was the name of the notorious thief John Clay was pretending to be?</p><div class="ml-4 mt-2 space-y-2"><label class="block"><input type="radio" name="q5" value="A"> Vincent Spalding</label><label class="block"><input type="radio" name="q5" value="B"> Duncan Ross</label><label class="block"><input type="radio" name="q5" value="C"> Sherlock Holmes</label></div></div>
+                <div class="quiz-item" data-answer="B"><p class="font-semibold">6. How did Holmes deduce that Wilson had been to China?</p><div class="ml-4 mt-2 space-y-2"><label class="block"><input type="radio" name="q6" value="A"> He was wearing a silk hat</label><label class="block"><input type="radio" name="q6" value="B"> A tattoo on his right wrist</label><label class="block"><input type="radio" name="q6" value="C"> He spoke Mandarin</label></div></div>
+                <div class="quiz-item" data-answer="C"><p class="font-semibold">7. What happened on the morning Wilson found the League disbanded?</p><div class="ml-4 mt-2 space-y-2"><label class="block"><input type="radio" name="q7" value="A"> The building was burned down</label><label class="block"><input type="radio" name="q7" value="B"> He was fired by letter</label><label class="block"><input type="radio" name="q7" value="C"> A cardboard notice was pinned to the door</label></div></div>
+                <div class="quiz-item" data-answer="A"><p class="font-semibold">8. Why did the thieves choose Saturday night for the robbery?</p><div class="ml-4 mt-2 space-y-2"><label class="block"><input type="radio" name="q8" value="A"> To have two days for an escape before the bank opened</label><label class="block"><input type="radio" name="q8" value="B"> Because the police were on holiday</label><label class="block"><input type="radio" name="q8" value="C"> It was the anniversary of the League</label></div></div>
+                <div class="quiz-item" data-answer="B"><p class="font-semibold">9. What did Holmes use his cane for when they walked past the pawn shop?</p><div class="ml-4 mt-2 space-y-2"><label class="block"><input type="radio" name="q9" value="A"> To fight off a dog</label><label class="block"><input type="radio" name="q9" value="B"> To tap the pavement to check for a tunnel</label><label class="block"><input type="radio" name="q9" value="C"> To signal to Dr. Watson</label></div></div>
+                <div class="quiz-item" data-answer="C"><p class="font-semibold">10. According to Holmes, why shouldn't Watson have pity for Wilson?</p><div class="ml-4 mt-2 space-y-2"><label class="block"><input type="radio" name="q10" value="A"> Wilson was a criminal too</label><label class="block"><input type="radio" name="q10" value="B"> Wilson was already wealthy</label><label class="block"><input type="radio" name="q10" value="C"> He gained a lot of knowledge from the Encyclopedia</label></div></div>
+            </div>
+
+            <div class="mt-6 flex gap-4">
+                <button onclick="checkAnswers(1)" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded">Check Answers</button>
+                <button onclick="nextStep(2)" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">Next Activity</button>
+            </div>
+        </div>
+
+        <!-- Activity 2 -->
+        <div id="step-2" class="step-content p-6">
+            <h2 class="text-2xl font-bold mb-4">Activity 2: Use of English - Word Formation</h2>
+            <p class="mb-4 text-slate-600 italic">Read the text below. Use the word given in capitals at the end of some of the lines to form a word that fits in the gap in the same line.</p>
+            
+            <div id="q-container-2" class="space-y-6 bg-slate-50 p-6 rounded-lg border border-slate-200">
+                <div class="quiz-item flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2" data-answer="explanation">
+                    <p class="flex-grow">1. Sherlock Holmes gave a detailed <input type="text" class="border-b-2 border-slate-400 w-40 px-1 text-center bg-transparent"> of how he solved the mystery.</p>
+                    <span class="font-bold text-slate-500 w-24 text-right">EXPLAIN</span>
+                </div>
+                <div class="quiz-item flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2" data-answer="employment">
+                    <p class="flex-grow">2. Wilson’s assistant sought <input type="text" class="border-b-2 border-slate-400 w-40 px-1 text-center bg-transparent"> at the pawn shop for a specific reason.</p>
+                    <span class="font-bold text-slate-500 w-24 text-right">EMPLOY</span>
+                </div>
+                <div class="quiz-item flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2" data-answer="advertisement">
+                    <p class="flex-grow">3. A strange <input type="text" class="border-b-2 border-slate-400 w-40 px-1 text-center bg-transparent"> appeared in the local newspaper.</p>
+                    <span class="font-bold text-slate-500 w-24 text-right">ADVERTISE</span>
+                </div>
+                <div class="quiz-item flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2" data-answer="knowledge">
+                    <p class="flex-grow">4. Holmes believed Wilson had gained a wealth of <input type="text" class="border-b-2 border-slate-400 w-40 px-1 text-center bg-transparent"> from the books.</p>
+                    <span class="font-bold text-slate-500 w-24 text-right">KNOW</span>
+                </div>
+                <div class="quiz-item flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2" data-answer="mysterious">
+                    <p class="flex-grow">5. The <input type="text" class="border-b-2 border-slate-400 w-40 px-1 text-center bg-transparent"> nature of the League puzzled Dr. Watson.</p>
+                    <span class="font-bold text-slate-500 w-24 text-right">MYSTERY</span>
+                </div>
+                <div class="quiz-item flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2" data-answer="successful">
+                    <p class="flex-grow">6. Despite the difficulty, the thieves were not <input type="text" class="border-b-2 border-slate-400 w-40 px-1 text-center bg-transparent"> in their robbery.</p>
+                    <span class="font-bold text-slate-500 w-24 text-right">SUCCESS</span>
+                </div>
+                <div class="quiz-item flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2" data-answer="conversations">
+                    <p class="flex-grow">7. Holmes and Watson had several deep <input type="text" class="border-b-2 border-slate-400 w-40 px-1 text-center bg-transparent"> about the case.</p>
+                    <span class="font-bold text-slate-500 w-24 text-right">CONVERSE</span>
+                </div>
+                <div class="quiz-item flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2" data-answer="discovery">
+                    <p class="flex-grow">8. The <input type="text" class="border-b-2 border-slate-400 w-40 px-1 text-center bg-transparent"> of the tunnel was a turning point in the case.</p>
+                    <span class="font-bold text-slate-500 w-24 text-right">DISCOVER</span>
+                </div>
+                <div class="quiz-item flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2" data-answer="observation">
+                    <p class="flex-grow">9. Holmes relied on his powers of <input type="text" class="border-b-2 border-slate-400 w-40 px-1 text-center bg-transparent"> to spot the clues.</p>
+                    <span class="font-bold text-slate-500 w-24 text-right">OBSERVE</span>
+                </div>
+                <div class="quiz-item flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2" data-answer="disappearance">
+                    <p class="flex-grow">10. The sudden <input type="text" class="border-b-2 border-slate-400 w-40 px-1 text-center bg-transparent"> of Duncan Ross alarmed Mr. Wilson.</p>
+                    <span class="font-bold text-slate-500 w-24 text-right">APPEAR</span>
+                </div>
+            </div>
+            
+            <div class="mt-6 flex gap-4">
+                <button onclick="checkAnswers(2)" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded">Check Answers</button>
+                <button onclick="nextStep(3)" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">Next Activity</button>
+            </div>
+        </div>
+
+        <!-- Activity 3: IELTS/B2 Grammar -->
+        <div id="step-3" class="step-content p-6">
+            <h2 class="text-2xl font-bold mb-4">Activity 3: Grammatical Riddles</h2>
+            <p class="mb-4 italic">Complete the sentences with the correct verb form or grammatical structure based on the clues in brackets:</p>
+            <div id="q-container-3" class="space-y-4 bg-white p-4 rounded shadow-inner">
+                <div class="quiz-item" data-answer="had been digging">
+                    <p>1. By the time Holmes arrived at the bank, the thieves <input type="text" class="border-b-2 border-slate-400 w-48 px-1"> (dig) the tunnel for several weeks.</p>
+                </div>
+                <div class="quiz-item" data-answer="would have been">
+                    <p>2. If Mr. Wilson hadn't visited Baker Street, the gold <input type="text" class="border-b-2 border-slate-400 w-48 px-1"> (be) stolen successfully.</p>
+                </div>
+                <div class="quiz-item" data-answer="was being used">
+                    <p>3. While the pawn shop was open, the cellar <input type="text" class="border-b-2 border-slate-400 w-48 px-1"> (use) secretly by John Clay.</p>
+                </div>
+                <div class="quiz-item" data-answer="would not have found">
+                    <p>4. Holmes <input type="text" class="border-b-2 border-slate-400 w-48 px-1"> (not / find) the tunnel if he hadn't tapped the pavement.</p>
+                </div>
+                <div class="quiz-item" data-answer="has been disbanded">
+                    <p>5. "I'm sorry to inform you that the League <input type="text" class="border-b-2 border-slate-400 w-48 px-1"> (disband)," the notice read.</p>
+                </div>
+                <div class="quiz-item" data-answer="is believed to be">
+                    <p>6. John Clay <input type="text" class="border-b-2 border-slate-400 w-48 px-1"> (believe / be) one of the most dangerous criminals in London.</p>
+                </div>
+                <div class="quiz-item" data-answer="had already finished">
+                    <p>7. When Wilson reached the office, Duncan Ross <input type="text" class="border-b-2 border-slate-400 w-48 px-1"> (already / finish) interviewing the other candidates.</p>
+                </div>
+                <div class="quiz-item" data-answer="working">
+                    <p>8. Mr. Wilson didn't mind <input type="text" class="border-b-2 border-slate-400 w-48 px-1"> (work) for four hours a day copying the encyclopedia.</p>
+                </div>
+                <div class="quiz-item" data-answer="must have been">
+                    <p>9. The thieves <input type="text" class="border-b-2 border-slate-400 w-48 px-1"> (must / be) very clever to invent such a strange story.</p>
+                </div>
+                <div class="quiz-item" data-answer="to catch">
+                    <p>10. Holmes expected <input type="text" class="border-b-2 border-slate-400 w-48 px-1"> (catch) the criminals in the act at the bank vault.</p>
+                </div>
+            </div>
+            <div class="mt-6 flex gap-4">
+                <button onclick="checkAnswers(3)" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded">Check Answers</button>
+                <button onclick="nextStep(4)" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">Next Activity</button>
+            </div>
+        </div>
+
+        <!-- Activity 4 -->
+        <div id="step-4" class="step-content p-6">
+            <h2 class="text-2xl font-bold mb-4">Activity 4: The Final Council (Writing)</h2>
+            <p class="mb-4 font-semibold">Write a paragraph (150 words) discussing whether Sherlock Holmes' methods are "moral" or "ethical" compared to modern law. Use examples from the text.</p>
+            <textarea id="writingText" rows="10" class="w-full border-2 rounded-lg p-4 focus:ring-2 focus:ring-blue-400" placeholder="Type your response here..."></textarea>
+            
+            <div class="mt-8 bg-slate-100 p-6 rounded-lg text-center">
+                <p class="mb-4">You have completed the journey!</p>
+                <button onclick="generatePDF()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition transform hover:scale-105">
+                    Submit & Generate PDF Report
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 0;
+        const totalSteps = 4;
+
+        function speak(text) {
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 0.9;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function toggleText(id) {
+            const el = document.getElementById(id);
+            el.classList.toggle('hidden');
+        }
+
+        function nextStep(step) {
+            document.querySelectorAll('.step-content').forEach(div => div.classList.remove('active'));
+            const target = step === 0 ? 'step-intro' : 'step-' + step;
+            document.getElementById(target).classList.add('active');
+            
+            const progress = (step / totalSteps) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('progressPercent').innerText = Math.round(progress) + '%';
+            window.scrollTo(0, 0);
+        }
+
+        function checkAnswers(stepId) {
+            const container = document.getElementById('q-container-' + stepId);
+            const items = container.querySelectorAll('.quiz-item');
+            items.forEach(item => {
+                let isCorrect = false;
+                const correctAnswer = item.getAttribute('data-answer').toLowerCase();
+                
+                const radios = item.querySelectorAll('input[type="radio"]');
+                if (radios.length > 0) {
+                    radios.forEach(r => {
+                        if (r.checked && r.value.toLowerCase() === correctAnswer) isCorrect = true;
+                    });
+                } else {
+                    const input = item.querySelector('input[type="text"]');
+                    if (input && input.value.trim().toLowerCase() === correctAnswer) isCorrect = true;
+                }
+
+                let fb = item.querySelector('.fb-msg');
+                if (!fb) {
+                    fb = document.createElement('span');
+                    fb.className = 'fb-msg ml-4 text-sm';
+                    item.appendChild(fb);
+                }
+                fb.innerHTML = isCorrect ? '<span class="feedback-correct">✓ Correct!</span>' : '<span class="feedback-wrong">✗ Try again.</span>';
+            });
+        }
+
+        async function generatePDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            const name = document.getElementById('userName').value || "Unknown Adventurer";
+            const date = document.getElementById('userDate').value || "No Date Selected";
+            const writing = document.getElementById('writingText').value;
+
+            // Header Section
+            doc.setFillColor(44, 62, 80);
+            doc.rect(0, 0, 210, 40, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(22);
+            doc.text("EXPEDITION REPORT", 105, 20, { align: "center" });
+            doc.setFontSize(10);
+            doc.text("Send PDF results by WhatsApp to Mr. Rocha to get credit: 33-3497-1997", 105, 30, { align: "center" });
+
+            // User Info
+            doc.setTextColor(0, 0, 0);
+            doc.setFontSize(12);
+            doc.text(`Student: ${name}`, 15, 50);
+            doc.text(`Date: ${date}`, 15, 57);
+
+            // Scoring
+            let correct = 0;
+            let total = 0;
+            document.querySelectorAll('.quiz-item').forEach(item => {
+                total++;
+                const correctVal = item.getAttribute('data-answer').toLowerCase();
+                const radios = item.querySelectorAll('input[type="radio"]');
+                if (radios.length > 0) {
+                    radios.forEach(r => { if (r.checked && r.value.toLowerCase() === correctVal) correct++; });
+                } else {
+                    const input = item.querySelector('input[type="text"]');
+                    if (input && input.value.trim().toLowerCase() === correctVal) correct++;
+                }
+            });
+            const scorePercent = Math.round((correct / total) * 100);
+
+            doc.setFontSize(16);
+            doc.text("Achievement Summary", 15, 75);
+            doc.setFillColor(230, 230, 230);
+            doc.rect(15, 80, 100, 10, 'F');
+            doc.setFillColor(52, 152, 219);
+            doc.rect(15, 80, scorePercent, 10, 'F');
+            doc.setFontSize(10);
+            doc.text(`Accuracy: ${scorePercent}%`, 120, 87);
+
+            const rows = [
+                ["Activity 1: Multiple Choice", "Complete"],
+                ["Activity 2: B2 Word Formation", "Complete"],
+                ["Activity 3: Grammatical Riddles", "Complete"],
+                ["Activity 4: Writing Task", writing.length > 0 ? "Submitted" : "Missing"]
+            ];
+
+            doc.autoTable({
+                startY: 100,
+                head: [['Activity', 'Status']],
+                body: rows,
+                theme: 'grid',
+                headStyles: { fillStyle: [44, 62, 80] }
+            });
+
+            let startY = doc.lastAutoTable.finalY + 15;
+            doc.setFontSize(14);
+            doc.text("Writing Response & Specific Feedback", 15, startY);
+            doc.setFontSize(10);
+            const splitText = doc.splitTextToSize(writing || "No writing submitted.", 180);
+            doc.text(splitText, 15, startY + 10);
+
+            let feedback = "No text provided for analysis.";
+            if (writing.length > 10) {
+                const words = writing.split(/\s+/).length;
+                const hasLinkers = /however|moreover|consequently|therefore|because/i.test(writing);
+                feedback = `Word Count: ${words}. `;
+                if (words < 100) feedback += "Try to expand your ideas further. ";
+                if (!hasLinkers) feedback += "Incorporate more cohesive devices (however, therefore). ";
+                feedback += "Your use of vocabulary seems appropriate for the context.";
+            }
+
+            startY += (splitText.length * 5) + 20;
+            doc.setFillColor(255, 243, 205);
+            doc.rect(15, startY, 180, 25, 'F');
+            doc.setTextColor(133, 100, 4);
+            doc.text("Teacher's Diagnostic Feedback:", 20, startY + 10);
+            doc.setTextColor(0, 0, 0);
+            doc.text(doc.splitTextToSize(feedback, 170), 20, startY + 18);
+
+            doc.save(`Mr_Rocha_English_Report_${name.replace(/\s/g, '_')}.pdf`);
+        }
+    </script>
+</body>
+</html>
